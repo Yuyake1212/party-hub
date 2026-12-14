@@ -62,6 +62,21 @@ service cloud.firestore {
         && request.resource.data.game.answers[request.auth.uid] <= 3
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['game','updatedAt']);
     }
+    function validTerritoryAction() {
+      return isMember()
+        && resource.data.status == 'playing'
+        && resource.data.game.type == 'territory'
+        && resource.data.game.phase == 'playing'
+        && resource.data.game.currentUid == request.auth.uid
+        && request.resource.data.memberUids == resource.data.memberUids
+        && request.resource.data.members == resource.data.members
+        && request.resource.data.game.board.size() == 25
+        && request.resource.data.game.board.toSet().size() == resource.data.game.board.toSet().size() + 1
+        && request.resource.data.game.board.hasAll(resource.data.game.board)
+        && request.resource.data.game.turnIndex == (resource.data.game.turnIndex + 1) % resource.data.game.players.size()
+        && request.resource.data.game.currentUid == resource.data.game.players[request.resource.data.game.turnIndex].uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['game','updatedAt']);
+    }
     function validHostUpdate() {
       return isHost()
         && stableRoom()
@@ -76,7 +91,7 @@ service cloud.firestore {
         && request.resource.data.members.size() == 1;
       allow get: if signedIn();
       allow list: if false;
-      allow update: if validJoin() || validVote() || validLeave() || validReady() || validAnswer() || validDrawAction() || validReaction() || validWolfVote() || validHostUpdate();
+      allow update: if validJoin() || validVote() || validLeave() || validReady() || validAnswer() || validDrawAction() || validTerritoryAction() || validReaction() || validWolfVote() || validHostUpdate();
       allow delete: if isHost();
     }
     function isRoomHost(roomId) {
