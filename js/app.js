@@ -64,7 +64,8 @@ function processCpuGame(game){
  if(!roomData||roomData.hostUid!==user?.uid||!roomId||!game)return;
  const cpu=game.players?.find(p=>p.uid===game.currentUid&&p.isCpu)||game.members?.find(p=>p.uid===game.currentUid&&p.isCpu);
  const reaction=game.type==="reaction"&&game.phase==="go"&&game.players?.some(p=>p.isCpu&&game.reactions?.[p.uid]===undefined);
- if(!cpu&&!reaction)return;
+ const wolfNeedsCpu=game.type==="wolf"&&game.phase==="voting"&&game.members?.some(p=>p.isCpu&&!game.votes?.[p.uid]);
+ if(!cpu&&!reaction&&!wolfNeedsCpu)return;
  const key=roomId+game.type+game.phase+game.currentUid+JSON.stringify(game.reactions||game.votes||game.board||{});
  if(cpuGameBusy===key)return;cpuGameBusy=key;
  runTransaction(db,async tx=>{const ref=doc(db,"rooms",roomId),s=await tx.get(ref);if(!s.exists())return;const d=s.data(),g=d.game;if(d.hostUid!==user.uid||g.type!==game.type)return;
