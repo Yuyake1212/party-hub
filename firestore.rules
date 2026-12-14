@@ -47,7 +47,10 @@ service cloud.firestore {
         && request.resource.data.memberUids.size() == 1
         && request.resource.data.memberUids[0] == request.auth.uid
         && request.resource.data.members.size() == 1;
-      allow read: if signedIn() && request.auth.uid in resource.data.memberUids;
+      // 6桁のルームコードを知っているログイン済みユーザーは参加前にルームを取得できる。
+      // 一覧検索は許可せず、ドキュメントIDを指定した取得のみ許可する。
+      allow get: if signedIn();
+      allow list: if false;
       allow update: if validJoin() || validVote() || validLeave();
       allow delete: if signedIn() && resource.data.hostUid == request.auth.uid;
     }
