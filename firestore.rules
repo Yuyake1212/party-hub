@@ -138,7 +138,12 @@ service cloud.firestore {
         && request.resource.data.game.votes[request.auth.uid] != request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['game','updatedAt']);
     }
-    match /drawSecrets/{secretId} {\n      allow get: if signedIn() && resource.data.uid == request.auth.uid;\n      allow list: if false;\n      allow create, update: if signedIn() && request.resource.data.uid is string && isRoomHost(request.resource.data.roomId);\n      allow delete: if signedIn() && isRoomHost(resource.data.roomId);\n    }\n    match /wolfSecrets/{secretId} {
+    match /drawSecrets/{secretId} {
+      allow get: if signedIn() && resource.data.uid == request.auth.uid;
+      allow list: if false;
+      allow create, update: if signedIn() && request.resource.data.uid is string && isRoomHost(request.resource.data.roomId);
+      allow delete: if signedIn() && isRoomHost(resource.data.roomId);
+    }\n    match /wolfSecrets/{secretId} {
       allow get: if signedIn() && resource.data.uid == request.auth.uid;
       allow list: if false;
       allow create, update: if signedIn()
