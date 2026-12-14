@@ -143,7 +143,8 @@ service cloud.firestore {
       allow list: if false;
       allow create, update: if signedIn() && request.resource.data.uid is string && isRoomHost(request.resource.data.roomId);
       allow delete: if signedIn() && isRoomHost(resource.data.roomId);
-    }\n    match /wolfSecrets/{secretId} {
+    }
+    match /wolfSecrets/{secretId} {
       allow get: if signedIn() && resource.data.uid == request.auth.uid;
       allow list: if false;
       allow create, update: if signedIn()
