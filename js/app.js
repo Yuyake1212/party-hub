@@ -14,7 +14,8 @@ const questions=[
 {q:"三角形の内角の和は？",o:["90度","180度","270度","360度"],a:1}
 ];
 let user=null,name="",avatar="🙂",roomId=null,roomData=null,stopRoom=null,soloState=null,chosenAvatar="🙂",settings={theme:"dark",sound:false};
-function playSound(correct=true){if(!settings.sound)return;try{const C=window.AudioContext||window.webkitAudioContext,ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=correct?740:220;g.gain.value=.045;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.12);o.onended=()=>ctx.close()}catch{}}\nfunction toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2300)}
+function playSound(correct=true){if(!settings.sound)return;try{const C=window.AudioContext||window.webkitAudioContext,ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=correct?740:220;g.gain.value=.045;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.12);o.onended=()=>ctx.close()}catch{}}
+function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2300)}
 function msg(id,t){$(id).textContent=t}function view(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));scrollTo(0,0)}
 function modal(){ $("modal").hidden=false }function close(){ $("modal").hidden=true }
 function ready(){if(!user){modal();return false}if(!configured){toast("Firebaseの設定が必要です。");return false}return true}
