@@ -71,7 +71,7 @@ service cloud.firestore {
         && request.resource.data.memberUids == resource.data.memberUids
         && request.resource.data.members == resource.data.members
         && request.resource.data.game.board.size() == 25
-        && (request.resource.data.game.board.toSet().size() == resource.data.game.board.toSet().size() + 1 || (request.resource.data.game.phase == 'results' && !request.resource.data.game.board.hasAny([null]) && resource.data.game.board.hasAny([null])) || (request.resource.data.game.board == resource.data.game.board && request.resource.data.game.lastMove.skip == true))
+        && (request.resource.data.game.moves == resource.data.game.moves + 1 || (request.resource.data.game.board == resource.data.game.board && request.resource.data.game.moves == resource.data.game.moves && request.resource.data.game.lastMove.skip == true))
         && request.resource.data.game.turnIndex == (resource.data.game.turnIndex + 1) % resource.data.game.players.size()
         && request.resource.data.game.currentUid == resource.data.game.players[request.resource.data.game.turnIndex].uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['game','updatedAt']);
