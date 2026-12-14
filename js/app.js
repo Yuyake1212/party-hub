@@ -56,4 +56,4 @@ $("backHome").onclick=()=>{if(roomId){$("leave").click()}else{soloState=null;vie
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(roomId);toast("コードをコピーしました")}catch{toast("ルームコード："+roomId)}};
 function leaveLocal(){if(stopRoom){stopRoom();stopRoom=null}roomId=null;roomData=null;soloState=null;view("home")}
 $("leave").onclick=async()=>{if(!roomId||!roomData)return leaveLocal();const id=roomId;try{const ref=doc(db,"rooms",id);await runTransaction(db,async tx=>{const s=await tx.get(ref);if(!s.exists())return;const d=s.data();if(d.hostUid===user.uid){tx.delete(ref);return}const members=d.members.filter(m=>m.uid!==user.uid),memberUids=d.memberUids.filter(x=>x!==user.uid),votes={...(d.votes||{})};delete votes[user.uid];tx.update(ref,{members,memberUids,votes,updatedAt:Date.now()})})}catch(e){toast(fail(e))}leaveLocal()};
-$("exitGame").onclick=()=>{if(soloState){soloState=null;view("home")}else if(roomId)view("room")};
+$("exitGame").onclick=()=>{if(soloState){soloState=null;view("home")}else if(roomId){$("leave").click()}};
