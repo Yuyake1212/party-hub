@@ -1,0 +1,4 @@
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";import {getAuth} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";import {getFirestore} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+const config={apiKey:"YOUR_API_KEY",authDomain:"YOUR_PROJECT_ID.firebaseapp.com",projectId:"YOUR_PROJECT_ID",storageBucket:"YOUR_PROJECT_ID.appspot.com",messagingSenderId:"YOUR_MESSAGING_SENDER_ID",appId:"YOUR_APP_ID"};
+export const configured=!Object.values(config).some(v=>v.startsWith("YOUR_"));
+const app=configured?initializeApp(config):null;export const auth=app?getAuth(app):null;export const db=app?getFirestore(app):null;
