@@ -38,6 +38,16 @@ service cloud.firestore {
         && stableRoom()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','memberUids','votes','updatedAt']);
     }
+    function validReady() {
+      return isMember()
+        && request.resource.data.memberUids == resource.data.memberUids
+        && request.resource.data.members == resource.data.members
+        && request.resource.data.status == 'lobby'
+        && stableRoom()
+        && request.resource.data.ready.diff(resource.data.ready).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.ready[request.auth.uid] is bool
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ready','updatedAt']);
+    }
     function validAnswer() {
       return isMember()
         && request.resource.data.status == 'playing'
@@ -66,7 +76,7 @@ service cloud.firestore {
         && request.resource.data.members.size() == 1;
       allow get: if signedIn();
       allow list: if false;
-      allow update: if validJoin() || validVote() || validLeave() || validAnswer() || validHostUpdate();
+      allow update: if validJoin() || validVote() || validLeave() || validReady() || validAnswer() || validHostUpdate();
       allow delete: if isHost();
     }
     match /users/{uid} {
