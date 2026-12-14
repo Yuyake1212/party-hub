@@ -15,7 +15,8 @@ service cloud.firestore {
         && request.resource.data.members.size() == resource.data.members.size() + 1
         && request.resource.data.memberUids.hasAll(resource.data.memberUids)
         && stableRoomFields()
-        && request.resource.data.votes == resource.data.votes;
+        && request.resource.data.votes == resource.data.votes
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberUids', 'updatedAt']);
     }
     function validVote() {
       return signedIn()
@@ -36,6 +37,7 @@ service cloud.firestore {
         && resource.data.members.size() == request.resource.data.members.size() + 1
         && resource.data.memberUids.hasAll(request.resource.data.memberUids)
         && stableRoomFields()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberUids', 'votes', 'updatedAt'])
         && request.resource.data.votes.diff(resource.data.votes).affectedKeys().hasOnly([request.auth.uid]);
     }
 
