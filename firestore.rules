@@ -86,13 +86,30 @@ service cloud.firestore {
       return isMember()
         && resource.data.status == 'playing'
         && resource.data.game.type == 'draw'
+        && resource.data.game.currentUid == request.auth.uid
         && request.resource.data.memberUids == resource.data.memberUids
         && request.resource.data.members == resource.data.members
-        && request.resource.data.game.currentUid == request.auth.uid
-        && request.resource.data.game.phase != resource.data.game.phase
-        && request.resource.data.game.history == resource.data.game.history
-        && request.resource.data.game.diff(resource.data.game).affectedKeys().hasOnly(['phase','currentUid','drawingData','updatedAt','promptText','turnIndex','history'])
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['game','updatedAt']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['game','updatedAt'])
+        && (
+          (
+            resource.data.game.phase == 'draw'
+            && request.resource.data.game.phase == 'guess'
+            && request.resource.data.game.currentUid == resource.data.game.players[(resource.data.game.turnIndex + 1) % resource.data.game.players.size()].uid
+            && request.resource.data.game.drawingData is string
+            && request.resource.data.game.drawingData.size() <= 900000
+            && request.resource.data.game.history == resource.data.game.history
+          )
+          ||
+          (
+            resource.data.game.phase == 'guess'
+            && request.resource.data.game.phase in ['draw', 'results']
+            && request.resource.data.game.history.size() == resource.data.game.history.size() + 1
+            && request.resource.data.game.turnIndex == resource.data.game.turnIndex + 1
+            && request.resource.data.game.promptText is string
+            && request.resource.data.game.promptText.size() <= 40
+            && request.resource.data.game.drawingData == ''
+          )
+        );
     }
     function validReaction() {
       return isMember()
