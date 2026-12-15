@@ -80,7 +80,7 @@ service cloud.firestore {
       return isHost()
         && stableRoom()
         && request.resource.data.memberUids == resource.data.memberUids
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','votes','status','game','totalScores','updatedAt']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','votes','status','game','ready','totalScores','updatedAt']);
     }
     match /rooms/{roomId} {
       allow create: if signedIn()
