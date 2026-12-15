@@ -159,7 +159,7 @@ service cloud.firestore {
     function validWolfVote() {
       return isMember()
         && resource.data.status == 'playing'
-        && resource.data.game.type == 'wolf'
+        && resource.data.game.type in ['wolf', 'imposter']
         && resource.data.game.phase == 'voting'
         && request.resource.data.memberUids == resource.data.memberUids
         && request.resource.data.members == resource.data.members
